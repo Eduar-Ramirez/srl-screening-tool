@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Screening SRL – Psicología Educativa UFV</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js">
+// ─── PDF DOWNLOAD ────────────────────────────────────────────────────────
+function downloadPDF() {
+  // Show the print header before printing
+  document.querySelector('.print-header').style.display = 'flex';
+  
+  // Trigger browser print-to-PDF
+  const originalTitle = document.title;
+  document.title = 'Perfil_SRL_' + new Date().toISOString().slice(0,10);
+  
+  window.print();
+  
+  document.title = originalTitle;
+  document.querySelector('.print-header').style.display = 'none';
+}
+
+// Also show print header on regular print
+window.addEventListener('beforeprint', () => {
+  document.querySelector('.print-header').style.display = 'flex';
+});
+window.addEventListener('afterprint', () => {
+  document.querySelector('.print-header').style.display = 'none';
+});
+
+</script>
+<style>
+  :root {
+    --ufv: #1B3A6B;
+    --ufv-mid: #2E5FA3;
+    --ufv-light: #4A90D9;
+    --ufv-pale: #E8EFF8;
+    --ufv-bg: #F0F4FA;
+    --white: #fff;
+    --text: #1a2a4a;
+    --muted: #5a6a8a;
+    --success: #27ae60;
+    --warn: #e67e22;
+    --danger: #c0392b;
+    --radius: 12px;
+    --shadow: 0 4px 20px rgba(27,58,107,.13);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--ufv-bg); color: var(--text); min-height: 100vh; }
+
+  /* HEADER */
+  header {
+    background: var(--ufv);
+    padding: 0;
+    display: flex;
+    align-items: stretch;
+    box-shadow: 0 2px 12px rgba(0,0,0,.25);
+  }
+  .header-logo { padding: 14px 24px; background: var(--white); display: flex; align-items: center; }
+  .header-logo img { height: 48px; }
+  .header-title { padding: 14px 28px; display: flex; flex-direction: column; justify-content: center; }
+  .header-title h1 { font-size: 1.15rem; color: var(--white); font-weight: 700; letter-spacing: .02em; }
+  .header-title p { font-size: .8rem; color: #afc8f0; margin-top: 2px; }
+
+  /* PROGRESS BAR */
+  #progress-wrap { background: #d0dff5; height: 5px; }
+  #progress-bar { height: 5px; background: var(--ufv-light); transition: width .4s ease; width: 0%; }
+
+  /* STEP BADGE */
+  .step-badge { display: inline-block; background: var(--ufv-pale); color: var(--ufv); font-size: .75rem; font-weight: 700; padding: 3px 12px; border-radius: 20px; margin-bottom: 10px; letter-spacing: .05em; }
+
+  /* CONTAINER */
+  .container { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+
+  /* CARD */
+  .card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 36px 40px; margin-bottom: 20px; }
+  @media (max-width: 600px) { .card { padding: 24px 18px; } }
+
+  h2 { font-size: 1.45rem; color: var(--ufv); margin-bottom: 10px; }
+  h3 { font-size: 1.1rem; color: var(--ufv-mid); margin-bottom: 8px; margin-top: 22px; }
+  p { line-height: 1.7; color: var(--text); margin-bottom: 10px; }
+  ul { margin-left: 20px; margin-bottom: 10px; }
+  li { margin-bottom: 5px; line-height: 1.6; }
+
+  /* TEACHER NOTE */
+  .teacher-note { background: #fffbea; border-left: 4px solid #f1c40f; border-radius: 0 8px 8px 0; padding: 16px 20px; margin: 16px 0; }
+  .teacher-note summary { font-weight: 700; color: #8a6a00; cursor: pointer; font-size: .95rem; }
+  .teacher-note-body { margin-top: 12px; }
+  .teacher-note-body h4 { color: #8a6a00; margin-bottom: 6px; font-size: .9rem; }
+
+  /* BUTTONS */
+  .btn { display: inline-block; padding: 12px 32px; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; border: none; transition: all .2s; }
+  .btn-primary { background: var(--ufv); color: var(--white); }
+  .btn-primary:hover { background: var(--ufv-mid); transform: translateY(-1px); }
+  .btn-secondary { background: var(--ufv-pale); color: var(--ufv); }
+  .btn-secondary:hover { background: #d0dff5; }
+  .btn-wrap { margin-top: 28px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+  /* COGNITIVE CHALLENGE */
+  .challenge-box { background: var(--ufv-pale); border: 2px solid var(--ufv-light); border-radius: 10px; padding: 22px 26px; margin: 18px 0; }
+  .challenge-num { font-size: .8rem; font-weight: 700; color: var(--ufv-light); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+  .challenge-q { font-size: 1.05rem; font-weight: 600; color: var(--ufv); line-height: 1.6; margin-bottom: 14px; }
+  .challenge-input { width: 100%; max-width: 300px; padding: 10px 14px; border: 2px solid #c0d0e8; border-radius: 8px; font-size: 1rem; color: var(--text); outline: none; transition: border-color .2s; }
+  .challenge-input:focus { border-color: var(--ufv-mid); }
+  .feedback-box { border-radius: 8px; padding: 14px 18px; margin: 10px 0; font-size: .95rem; line-height: 1.6; display: none; }
+  .feedback-correct { background: #d5f5e3; border-left: 4px solid var(--success); }
+  .feedback-wrong { background: #fde8e8; border-left: 4px solid var(--danger); }
+  .feedback-correct strong, .feedback-wrong strong { display: block; margin-bottom: 4px; }
+
+  /* EMOTION SCALE */
+  .emotion-scale { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+  .emotion-chip { padding: 8px 16px; border: 2px solid #c0d0e8; border-radius: 20px; cursor: pointer; font-size: .9rem; color: var(--text); transition: all .2s; }
+  .emotion-chip:hover { border-color: var(--ufv-mid); background: var(--ufv-pale); }
+  .emotion-chip.selected { border-color: var(--ufv); background: var(--ufv); color: var(--white); }
+
+  /* LIKERT */
+  .likert-item { margin: 22px 0; padding-bottom: 18px; border-bottom: 1px solid #eef2f8; }
+  .likert-item:last-child { border-bottom: none; }
+  .likert-text { font-size: .97rem; color: var(--text); line-height: 1.6; margin-bottom: 12px; font-weight: 500; }
+  .likert-scale { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .likert-scale label { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+  .likert-scale input[type=radio] { display: none; }
+  .likert-scale .dot {
+    width: 38px; height: 38px; border-radius: 50%; border: 2px solid #c0d0e8;
+    background: var(--white); display: flex; align-items: center; justify-content: center;
+    font-size: .85rem; font-weight: 700; color: var(--muted); transition: all .2s; cursor: pointer;
+  }
+  .likert-scale input[type=radio]:checked + .dot { background: var(--ufv); border-color: var(--ufv); color: var(--white); }
+  .likert-scale .dot:hover { border-color: var(--ufv-mid); background: var(--ufv-pale); }
+  .likert-labels { display: flex; justify-content: space-between; font-size: .72rem; color: var(--muted); margin-top: 4px; padding: 0 2px; }
+
+  /* SECTION HEADER */
+  .section-header { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 2px solid var(--ufv-pale); }
+  .section-icon { width: 46px; height: 46px; border-radius: 50%; background: var(--ufv); color: var(--white); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+  .section-header h2 { margin-bottom: 3px; }
+  .section-header p { margin: 0; font-size: .88rem; color: var(--muted); }
+
+  /* RESULTS */
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
+  @media (max-width: 600px) { .result-grid { grid-template-columns: 1fr; } }
+  .result-card { background: var(--ufv-pale); border-radius: 10px; padding: 18px 20px; }
+  .result-card h4 { font-size: .95rem; color: var(--ufv); margin-bottom: 8px; }
+  .bar-wrap { background: #d0dff5; border-radius: 20px; height: 12px; overflow: hidden; margin: 6px 0; }
+  .bar-fill { height: 100%; border-radius: 20px; transition: width 1s ease; }
+  .bar-high { background: var(--success); }
+  .bar-mid { background: var(--warn); }
+  .bar-low { background: var(--danger); }
+  .score-label { font-size: .8rem; color: var(--muted); display: flex; justify-content: space-between; }
+  .score-tag { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: .75rem; font-weight: 700; margin-top: 6px; }
+  .tag-high { background: #d5f5e3; color: #1a6b40; }
+  .tag-mid { background: #fef3d5; color: #8a5a00; }
+  .tag-low { background: #fde8e8; color: #8a1a1a; }
+
+  /* RADAR */
+  .radar-wrap { max-width: 400px; margin: 0 auto; padding: 20px 0; }
+
+  /* RECS */
+  .rec-section { margin-bottom: 16px; }
+  .rec-header { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 8px; cursor: pointer; }
+  .rec-header-low { background: #fde8e8; }
+  .rec-header-mid { background: #fef3d5; }
+  .rec-header-high { background: #d5f5e3; }
+  .rec-body { padding: 14px 16px; background: var(--ufv-pale); border-radius: 0 0 8px 8px; }
+  .rec-body ul { margin-left: 18px; }
+  .rec-body li { margin-bottom: 7px; font-size: .93rem; line-height: 1.6; }
+  .rec-icon { font-size: 1.2rem; }
+  .rec-title { font-weight: 700; font-size: .95rem; }
+  .rec-score { margin-left: auto; font-size: .8rem; font-weight: 700; }
+
+  /* GROUP ACTIVITY */
+  .activity-step { display: flex; gap: 16px; margin: 14px 0; align-items: flex-start; }
+  .activity-num { width: 34px; height: 34px; border-radius: 50%; background: var(--ufv); color: var(--white); font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: .9rem; }
+  .activity-text h4 { color: var(--ufv); font-size: .95rem; margin-bottom: 3px; }
+  .activity-text p { font-size: .9rem; margin: 0; }
+
+  /* PRINT */
+  .no-print-msg { text-align: center; padding: 12px; background: #e8f4fd; border-radius: 8px; font-size: .9rem; color: var(--muted); margin-top: 16px; }
+
+  /* HIDDEN */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* VALIDATION */
+  .val-error { color: var(--danger); font-size: .85rem; margin-top: 8px; display: none; }
+
+  /* MOTIVATION SLIDER */
+  .slider-wrap { margin: 16px 0; }
+  .slider-labels { display: flex; justify-content: space-between; font-size: .78rem; color: var(--muted); margin-top: 4px; }
+  input[type=range] { width: 100%; accent-color: var(--ufv); }
+
+  /* HIGHLIGHT */
+  .highlight { background: var(--ufv-pale); border-radius: 8px; padding: 14px 18px; margin: 14px 0; font-size: .95rem; }
+  .highlight strong { color: var(--ufv); }
+
+  /* ─── PRINT / PDF STYLES ─── */
+  @media print {
+    body { background: #fff !important; }
+    header { box-shadow: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    #progress-wrap { display: none; }
+    .container { padding: 0 !important; }
+    /* Hide everything except the results section */
+    #s0,#s1,#s1b,#s2,#s3,#s4,#s5,#s6 { display: none !important; }
+    #s7 { display: block !important; }
+    .btn-wrap { display: none !important; }
+    .no-print-msg { display: none !important; }
+    .card { box-shadow: none !important; border: 1px solid #d0dff5; page-break-inside: avoid; margin-bottom: 16px; }
+    canvas { max-width: 320px !important; }
+    h2 { font-size: 1.2rem !important; }
+    .rec-body { background: #f5f8fd !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .rec-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .bar-fill { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .result-card { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .activity-num { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .highlight { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .step-badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    /* Print header */
+    .print-header { display: flex !important; }
+    @page { margin: 1.5cm; size: A4; }
+  }
+  .print-header { display: none; background: var(--ufv); padding: 12px 24px; align-items: center; gap: 16px; border-radius: 8px; margin-bottom: 20px; }
+  .print-header img { height: 40px; background: white; padding: 4px 8px; border-radius: 4px; }
+  .print-header span { color: white; font-size: 1rem; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-logo">
+    <img src="data:image/png;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCABzAbQDASIAAhEBAxEB/8QAHQABAAIDAQEBAQAAAAAAAAAAAAYIBQcJBAMBAv/EAFQQAAEDBAADAwYGDQkGBAcAAAECAwQABQYRBxIhCBMxFCIyQVFhFTdWcXXSFhcYI0JydIGUlbKz0TM0NlJTYnOhsSZDkZKT0yREVWN2gqLBwsPh/8QAGgEBAAIDAQAAAAAAAAAAAAAAAAQFAQIDBv/EADURAAIBAgIHBgQGAwEAAAAAAAABAgMRBDEFEhMhQVFhcYGRocHwMjNSsRUiNELR4RSC8SP/2gAMAwEAAhEDEQA/ALl0pSgFKUoBSlKAUpSgFKUoBSlKAUpSgFKUoBSlKAUpSgFKUoBSlKAUpSgFKUoBSlKAUpSgFKUoBSlKAUpSgFKUoBSlKAUpSgFKUoBSlKAUpSgFKUoBSlKAUpSgFQjjRxDjcM8TZyCXbHri27MRF7ppwIIKkrVzbI/uf51N60L25viehfTbH7p6u2Hgp1YxlkzjiJuFKUlmjAfddWXf9Crjr8sR9Wn3Xdl+RVx/TEfVqo9Kv/w3D8vMofxKvz8i3H3XVl3/AEKuOvyxH1afddWXf9Crjr8sR9Wqj1svhVw8ub1ysmYZXjc44IJSVzpqkjuw0N+etO+fuQrXMvXKE8xJ0Ca51MDhqau15nSljcVVlqx+xu37ruyb/oXcdfliPq0+67svyKuP6Yj6tTDjnwTxzNsJTIxC1Wq3XqI0Hbe7CZbablI10ZUUgApI1yn8E666KgaNSGXo0h2NIZcZfZWpt1pxJStC0nSkqB6ggggg+Gq5YbD4XERulvXU7YrEYrDtXaafQtqO11ZfXhVx/TEfVoO11ZfXhVx/TEfVqo9Kk/huH5eZF/Eq/PyLau9r2yoaUv7CbieUE6E1HX/6as5XKqT/ADZ38Q/6V1Vqt0jhqdDV1Fnf0LPR+JnXUtfgKVVDtu5DkFmzHH2rPf7vbG3LetS0Q5rrKVHvNbIQoAn31X1WdZzo/wC22T/reR9esUNHSqwU1LMzW0jClUcGnuOmNKwmAuuv4Jj777q3XXLZGUta1FSlKLSSSSepJPrrN1XNWdiendXFKVTPti5Pk1p4xCJackvVujfBUdfcxLg6y3zFTmzypUBs6HX3Cu+GoOvPUTscsRXVCGu0XMpXM1WdZzyn/bbJ/D/1eR9eumVb4rCPD2u73OWFxccRfVVrClUI4/5fl0HjPlMSDll/iRmp3K2yxc3m20DkT0SlKgAPmqDfZ1nPy2yf9byPr1JhouU4qWtmR6mk4Qk4uL3HTClczvs6zj5bZP8AreR9en2dZx8tsn/W8j69b/hM/qNPxan9LOmNK5nfZ1nHy2yf9byPr1NuBGX5dO4x4rEnZZkEqM7cEJcZfubzjaxo9FJKiCPnrWei5Qi5a2RvDScJyUVF7y/dKjnE6yzsiwC9We1zpMG4vxVeRyI76mVoeT5zfnpIIBUADo9QSPA1zyOc50DpWaZQlQ6FKrtIBB9hHPUfC4N4hNp2sSMTi1h7ayvc6YUqmHZG4j31HFdFjyDILrcol5jLYaTNmOPBt9A50Ec6jy7AWnp4lSfZVz65YnDyoT1WdMPXjXhrxFKUqOdxSqvdtzPrrarjYMVsN4m258NruExcOQtlZBJbaSVII6dHSU+5J9lVv+zrOfltk/63kfXqxoaOnVgp3tcr6+kYUZuDV7HTGla57N1su9u4QWZ6/XG4T7lcUGe85NkuPLSHeraNrJKdN8m0+3m9pr2doGZMt/BfKZtvlyIcpqApTT8d1TbjZ2OqVJIIPvBqG6f/AKaifGxNU/yazROqVHuGTz8nhtjEiS+6++7Z4i3HXVla1qLKCVKUepJPUk9TWtLDlTtn488XJV7u1wVY7LbYMsR1OuOtx0CKlbhba2QCepPKNk0jScnJLh/KXqHNJK/E3ZStWTuPnDuKymWh+7zLelLZkT4tredjRSsJIQ44E6CwFDaRsgnR69K9eX33GxxAwa5rym9ocfhz5dtt9uK1w7q0I3OpToSCFcqPORsjqem6bGazTWfDkFUi8mbIpWGwvJ7NmGMQ8ksMkyLbMCi04pBQTyqKVAg9QQUkdfZUXXxkwJOJxsmFzkLhTZbkOAhuI4p+a6hXKoMtgcyxvpzAa36+orVU5t2SMucUr3Ng0qG4JxLxfMLnItEBydBvEZsPPW25Q1xZKWydc4QsDmTsjqN62N62N4yFxpwKdd7faYNwlSZs2Q4wGm4qtscjhbUt3fRtHMCAT462NjrWdlO9rDXjnc2LStWK484IkGWG8gXZg4Wzek2Z8wNhXKT3vLojfTYGqzEybZHuMlkCMnu3l79lddjWxhxSoElnn/l1aHKVjYAO/A9Ky6M18SsYU4vJk7pWtZ/HDh/EvEy3+WXGSzAe7idcItueehxV+sOPJSUgD1nqB7ehrB8Gs5ttm4Lz8syy/uLgs3icBLfdW+pSTIUG0o8VK6aCQN9PDpWdhPVu1y8zG0je1zc1K13Y+MWJXK/QbLLjX+xS7ivu4HwxaXoiJSvUlC1DlJPTWyNkgDqQKyGc8TsUxC8x7HPdnzbxIa75u322E5Kkd3vXOUoB5R0PjrejrejWuxqXtbeZ142vcmlK03w1zOJl/Hu+ybLeZMuzjHoxTHWtxKWHw8tLgU0rXduDQB2AfD1arclYqU3B2ZmMlJXQpSlaGwpSlAK0L25viehfTbH7p6t9VoXtzfE9C+m2P3T1ScH8+PaR8X8iXYUopSsjjNivGS3uPZbDbn7hcJB02wyOp9pJPRKR61EgD1kV6ltJXZ5VJydkbM4B8EJnFO23K6rvqLPAhveTJWI3frdd5AojXMnQAUg72d7108atXw4yaFa3YnCnJxHg5BbYLbEdBTyx7rGQjkS8xvodpSeZrxSQsDmSnmNcrPlMzs6X+Nj8W5jIZr+nslt6FgRI6iB3aGV65+/CdlSz5pBQCnY2ndOZQMS7RHDNFzxS4IavltV30B1z73IhSPHunQOqQopHUbG0pUkq5RukxblUlefwPJ8vf/C+wihTi4w+NZoimW3jI+znlrSoEd27cNbq8SxAUvzra6dqW0yo9EjxUlB81QCh0IKzF+0ZiePZ5jauMnDmQ1MZSkC+x2k6WjQH35SPFK0jQWD4p0vwBKv3C+MTF2tM/hTx2ivFhZMNdycTp6M4lXTv9b0pKgNOgHRAKgRtda0fYzfgxxMMKxzDIekhHki2W+9jXmM4fvf3sbDiV71ygkhRISd6NdqNKUZXymvCSOVarGUbZwfjFmuKVc7F+zNh8vGX5GUQnod7uBW+W4MtSWbXzklLLQ2UrCAQNr5tkHXTVU3nMojTXmG5DcltDi0tvt+g8lKinnT/AHTqp1DFQrtqPAr8RhJ0EnLieWT/ADZ38Q/6V1VrlVJ/mzv4h/0rqrVdpf8AZ3+hY6I+GXcU97en9Nsb+jXP3tVvV6J+arIdvT+m2N/Rrn72q3q9E/NU7Afp4++JBx/6iXvgdNOHXxfY59FRf3Saz1YHh18X2OfRUX90ms9XmZ/Ez0sckKo722vjsH0RH/acq8VUd7bXx2D6Ij/tOVP0X8/uIOkvkPuNHq9E/NXVKuVqvRPzV1SqTpf9nf6EXRGU+71OdvaM+PLLvy8/sJqNYHYhlGaWbHDKMQXKY3GL4Rz93zHXNy7G/m2KkvaM+PLLvy8/sJrycCfjmw/6XY/bFWMG44dNcvQr5xUsS0+fqb5+5Bj/AC/d/VI/7tPuQY/y/d/VI/7tWkpVB+IYj6vJF7/gYf6fuVb+5Bj/AC/d/VI/7tZ3h/2YmcTzW0ZKnNHJht0lL/cG2hHea305u8OvHx0asPSsSx1eSacvsbRwVCLTURXPrtPYqMT4zXmOy2ERLioXKMB/VeJK/m04HAB7AK6C1XPt0Yn8IYVa8vjt7etEjyeSR/YPEAE+3TgQB/iGumjquzrJPJ7jnpCltKLazW8qLZblLs15g3iAoJlwJLclgnwC21BSd+7YFdNsbu8S/wCPW6+QFc0W4RW5LJPjyLSFDfv0a5fVdrsT5T8M8LHrA+7zSrDKU0AVbV3Du3Gyfdzd4ke5AqfpWlrQU1wIGiqtpuD4m96UqC8fMpOHcJMgvTLhbl+TGPEUnxDzp7tCh+KVc3zJNUcIuclFcS7lJRi5PgUd455R9mHFjIL2273kVUosRCFbSWWvvaCPcoJ5vnUa8HCnFlZpxFseMhJLU2UkSCCQQwkFbpBHgeRKte/VRhICQAOgHQVaHsH4oHZ9+zWQ3sMJFtiKP9ZWnHT84HdAH+8qvT15rD0HbgrI8zQi8RiN/F3LYNoQ2hLbaUoQkAJSkaAA9QqD9oCI9O4KZfHYQpbnwW84EpGyQgc51+ZJqc1+KAUkpUAQRog+uvMQlqyUuR6eS1k0RHgrPi3PhDiUuG8h1o2eM2Sk75VobShaT70qSpJ94NaTu7jdwyrtHXeIoPQ0WJuH3qeqS6iEpC0g+spU2QR6q2FJ4BYgmS+qyXnLMbhyXC4/b7Pd1sRVk+P3sg6HuBAA6DQAqV2bhviFmwCbg1rtYiWacy6zKQhxXePd4nlWpThPMVEdN76AADQAAlKpTg3KLbv/ACn6HDUnJJNZfxYitjgxGeyQxGbjNJZcwouLQE6ClLhlayfeVKJJ9pJrXuGkqyvs3qUST8B3EdfdBFWCZxq1M4UjD223RaUW4W1KO8JX3Ab7vXN475fX41h7fw3xaBNxOZHjyQ9icd2NaSZCiG0ON92oKH4Z5fWaxGvFa1+N/NNGXSe7pb7mkpV6mcM8e4n8OLelQmLmtrxdpBCSpFxPIlDQ/wDaVzfnBr8bxrIcX4+YviuKPWFEi0YUlFvXeGHVsLX3qhIcbS2pJDyyVknfo82/VW88h4e4rfs3tGZXO3l68WhITEd7whIAJUnmT4K5VKKhvwJ3X7xAwHHs2RDXdUy40+3rK4FxgSVR5cRRGiW3E9RvpsHY6A62BW6xMfHPttb32s1dF+GXv3ka1mWXMH+OOCXXMskwmPc4nlYiRLWxIbkTWVNHvEnnUoKCfSG9AbV4mvzgDAsDHBbMJd2UiFDm3K6fCksHlUGUlSCoq9QSgHXs6n1mtgYJwzx/E7u9fES7xer48yI67peZypUkNA77tKj0SnfqAFZbFcQsWNY/JsNuiqVb5LzzzzUhZdC1PElwHm8QST08PVWk66cdVdOnP+TaNJ3u/eRpyBauJuJcNER7NLxDiHgaLYpTceY0uNJfgqQSEAjbak92dbV4j1Vi5F6auuaYxe8Qt5tqXOG01y2Q0ADydSRpttOvUkgAa9gqe/aFxhMdVsZybNmLAvaVWNu+uCCUHe2+XXPynZ2OappFwbG4mSWq/wAOEY0q0242yEhpZS01H6eYEeHqHX3Vu68Fvze/hbxNVTm1bIi3ZmZso4AYymAiOqI5CUZPQFKnSpQe5vb53MDv2VqPBbzaoHBbF7VbMahZDMuOXyU4+zMdLcdhxDyy2+tXjpKSOnid1tqRwMw1dzlvRZuR261znVOzbJBuzjFukqV6XO0n1HwKQQNdNa6VkZvCDCJOGt4qmFJiwY89dwhuRpCm3ochSirnaWPR0VHQ8B06dBrG1pJt3e93+/XqNnNpKy3K32NWcaW+Ijczh25m95xZaF5nbizAtEN1BCwpW3C46slSUg60EjqsHpoCpdwT7h3jPxZfnBJvSbnHbJX6aYga+8gewEAeHjpO/VWTk8DMNmwCi6z8lutzS424zeJ14ddnRihXMnunCdNdevmgbOieoBGSy/hNjuRXWLek3K/2W9sR0xVXS03FUaU+0Nea6sb5/AdSN+/oKy61Nw1L+XVMKnJPW95WI5h6bantW5r8HhoOGxQzM5P7fm9fv5O7rcVQ7B+GmKYbeH7vY40pE6TGEeU+/KW8uR55cLjhUSVOFSiSo9fAeAAExqNWkpS/LyR2pxaW8UpSuRuKUpQCtC9ub4noX02x+6erfVaF7c3xPQvptj909UnB/Pj2kfF/Il2FZuDvCjJ+Jl1LVra8jtbK+WXc30EtNevlSOneL1+CD6xspBBqxufTcR7N3DY27Eo7bmUXZJQ1JkBK33CPSfdOtciN+agDlKj4dVGsRwD464ZYuF9oxR+BPF/iExY1vixiry91bhKChfopUtSxvnKfOJ8R1rY2H8MWm8nk8S+JUmJc8nWO9bSVbhWhpGyltrm1vkGz3igOu1AAlSlT8TWk6j2qtFZLmQsLQhGnek7yfHkV2wzhEmHjk3ifxjemQ7MjchNvWsidcnVnYCySFI51Hw2FkkklAGzCsWyHM5vEuVk2A29NpnhC5BiWxtLcWPFbSNocHRHdBKU7K9cytH0iK3PlEDKe0pnKPghbtr4eWh5TbE91BCZKweVbqEHXOs9QnfRCd70pRSYzxyvmKYhGRwawF1FttofbTkt1O3XX17G0OKSOZYRsqWEjx8xIACkmRTqyk9WW+T4cIo4VKSgrx3RXHi2RjizlWL8TbCjMi1HsWaxA2zc4Sd9zc29hKXmT189GxtKjvk9aggE7O7MuHQ8bxRjitxHufktrhNKNhYmuqLUVCztT6EHwU4T5iUjat8wCipJGl5eKI4d51CHEG0v3OzchlRTAWlUe6pCdt8jp0O6USnn0CoJPo9RWbE7O+0HxHhWd2QiPFRtbcdlJES1xk6ClhPrIBA2eqiQnaRoDepBOnqxdoZ36cl76HOnNqprTX58rdeb99TfeNZTeuPeUSYsFmTaOG1sc5Zp3yv3hzQIYWR6DRBBWgHZSQFHz9JzvaQtlvy3FEcNbFDhzcpeLMiBGTypFvZbcSFvrPg03yczY9airSQeutfZpxftWF2qDwq4IQ0z57ZERE5tKXUB1R0e79TzqlEkrPmAn8LqE7KwOzWHgrw/l5Dm17bXergoSL1c31qcckv6PK0gnz3AkbCQOp85WhvQrZxdNxmlb6VxfV++hZxkppwbvzfDsRSnijgmScPrquz5LDQy84wXWXWl87TyOo2lXuIIIIBHs0QT0vrnn2iuKTvFHIUTmoBgWyAw4zBZcILpSo7UtZHQKOk+aNga1s9SehlddIubp03UW/f6HHR6gpVFTe7cU97en9Nsb+jXP3tVvV6J+arI9vUf7a42fbbnP3lVuV6J+arLAfp4++JWY/wDUS98Dppw6+L7HPoqL+6TWerA8Ovi+xz6Ki/uk1nq8zP4meljkhVHe218dg+iI/wC05V4qo722vjsH0TH/AGnKn6L+f3EHSXyH3Gj1eifmrqlXK0jYIHr6V1SqTpf9nf6EXRGU+71OdvaM+PLLvy8/sJqLYbfHsZyy15DGYbfet0pElDThISspOwDrrqpT2jPjyy78vP7CahVot0673SNa7bGXJmynQ0wyjW3FnoAN9KsqSToxvlZfYrazarycc7+pYX7rfKvknZf+s7/Gn3W+VfJOy/8AWd/jWsftJcV/kPc/+Zv61PtJcV/kPc/+Zv61Rdhgunj/AGStvjevh/Rs77rfKvknZf8ArO/xqxfA3NJnEDhvAymfDjw35LryFMsKJQkIdUgaJ69QndUm+0lxX+Q9z/5m/rVcPswWC84zwbtdnv8Ab3bfcGX5KnGHdcyQp9aknoSOoIP56h46lh4006Vr35k3A1MRKbVW9rcjZtYfN7BGyrELtjkw8rNxiORyvXVBUkgLHvSdEe8VmKVVJtO6LNq6szlpPiSbfPk2+a0WZUV5bD7Z8UOIUUqT+YgitwdjvKvse4wx7a+5yw76wqEsE6SHR57Sj79pKB/iU7YmKfY7xffuTDXJDvrKZqCBpIdHmOpHv2As/wCJWoLdNlW24xbjBd7qXEeQ+w5r0HEKCkq/MQDXqd2JodqPL78LiOx+R1Kqqfbzyjmex7DGHBpIVc5Sff1bZ/8A3dPmqy2G3yNk2J2rIYfRi4xG5KU76p50glJ94JIPvFc+eOmTnMOLOQ3tDnPGVKMeKQrae5a+9oI9ygnm+dRqn0bRcq93+0uNI1tWhZcSEqISkqJ0ANmujXAjFDhfCixWN5vu5aY/fzAfEPuHnWD7eUq5fmSKpN2d8U+zHi/Y7Y40XIcd3y6Z4a7pnStEexSuRB/HrojXfS1XfGmu04aJpWTqPsFQjj3KlQeDWVy4Mp+LJatrim3mHC24g68UqSQQfeKm9QLtEfEfl/0W7/pVVR+ZHtRa1PgZBcG4Oov2FWG+TOJ3E5Em4W2PKdS1kBCErcbSshIKCQNk62TUraveH8GoULHsiy6+yzcPKprMy8vKlOcrKEqcSXAkaAGuVOtkq0Nk6qMcO+CGDXXh/jl0lG+iRLtUV93u7zIQnmWylR0kK0Bs+A6CvjnGM2i28ceCmONsLkW+Gi6lpEpwvK22wlxCipWyohaUqBPXYFS241JuLk2t7ySyTZHinCKklv3ceZOX+L+HR8TteRSFXRpN3ecYt0EwHFTZS21FKghlIKtdN7OhpSevnAH04RxQxnK745YGG7tar02z5R8H3aA5EfU1vXOkLGlDfsO6jfE+9zneL2P4ziON2Kdl7FseuDV0vC1hm3xlq7pXKEecpSykpIBHq9RJEaS3ljPaewhrMb3ZbhP+C5ziGLZCUwiO2UEAnnWpSuYpOidAch1660VGDjfJ2bz/AK/g3dSSfekTadxuwViRLhxXLvdLjDmPxHoFvtjz8hCmVBLiylI6N8x0FkgKIOt6OpFifEDEsnw17LrZd2haI4c8qefBa8mKBtYcCtcpAIPX1EEbBBqB9l6MwkcSJiWUCQ7nNxbW5y+cpCeQpST7AVrIH94+2tS5pztcKOMTLZcagnPyJhaHosl1rmPT+9y1t/j05TcFfh5mrrSitZ9fI3ZB484HJlxA6m+wbbOdSzEu0y0vMwX1KOk8rqh0B9pAA0SdaNZViXY2uONyQrJryLm1j6XXrU6tQt7THej/AMQNjlDm+hO963Xq4onAIvC2anNkRhiCWWUvISFlHJzo7oIDXnelya5a1rem7I52gMtYvMlcOyO8Ou7lvKUUqajqd0pRJ2QQkk7PUVpCEJJuKaz68jeUpLc7PIlSuPOCJAlqZyIWUud2L2bM/wDB5PNy773l8ObpvWqk2d8RMWw2JAdukx2Q/cjq3w4LKpMiX0B22hGyRojzug6jrsjeqm7bxOw7hmGbdKxDiHgbNqKksTGlxpL0Hu9hKSOZtSe79atkj1V8+FtxtF97RFsuzMEW+K5gEV2xw1ABMdkuAKSjXTafPT09XN6q3dCnvkslfj/W7wNVVluTzZtXh/xJxrNZs22W4z4V2gpSuVbblEXGktIPgooUOo6jqCdbG9bG8DdOOWEw5k1Edi/3SDAcU3OulutLsiFGUn0uZ1I1oesjYr48V38VbvWQm2BX2yG8MmuQ1MJdK0xQFcuyn73/ACutBXnb1qsp2d0WpvgTiQt/k4i/BbaneTXL3pBL2/f3nPv37rm4U1HXadt2735G6lJvVuTWyXS3Xu0xbtaZjMyDKbDjD7StpWk+sfw9XhUWznifiuIXmNY565868SGu+Rb7bCclPhveudSUA8o+fx0db0ainZHAPCyUuN0tK75OVagBpIjd7017ubn/AM6+fBIsO8aOLL00JN7Tc46CV+mIgbPc69gIA8PYnfqrGyjGU096j/NhtG1G3E/OGuZxMv4932VZbxKl2cY9G5Y61OISw+HlpcCmla7twa0dgHw9Wqy9x454FDlykIcvE6BCdLUy6wrU+/CjqHiFOoSQde1OxUDy5SI/FjjC7jmk3FOEBbxj+mJPdq6jX4fJ3ZHr8K9vB6HxQ+07jzePzuG6bAu2IKG5NvlKVyqTtwOlLoSV8xXzkAAq5q7SpU2tZ5bvt2HOM5X1e37m9LXPhXS2xrlbZTMuHKbS6w+0sKQ4hQ2FAjxBFemtbdmi1s2bg9arfEvkG9w23ZBjzIfP3KkF5Z0nn69FFQ/NWyah1IqM3FcCRF3imxSlK0NhWhe3N8T0L6bY/dPVvqtC9ub4noX02x+6eqTg/nx7SPi/kS7CmFsmyrbcolygvFmXEfRIYdABKHEKCkq0enQgHrVsOFPEu48d7yrCsqjwbda2YRlzo8JxaF3MpWhPdEk7Qz53MpIJKtJBVy8wVUevvb5sy3TWptvmSYctk8zT8d1TbiDrW0qSQQdE+FeixGHjWXXg+R53DYmVCXTii73aU4nQ+F+GM43jCI8W9zWO6hNMNhKIDHVPe8o6J8CEDw2CdEIIqt+D8PrbxOw5/wCxSQqPnNqQpydb5UklF1aKiQ+2pXoOdQhQJ5d8pPJzbOF4c5+5acpku5gh7JLFeQhi+x5q1PrfbSfMdClEq71vZKTvfiARvY2Pm3C7IOGdygcU+E9xcvNgQEzGVo244wyobIWB/KsFJ0VDRCT52tc9Q4U1hlqJ2k8nwb5P31zJ0qn+S9e14rc1xXU9nZ9yW33BuRwL4r2wuRlulFtROSW3Ir/j3HN0UgnZLagQQSUg+ckVj+MvDHN+FWNXaJi0t6ZhdycDk+Uy2Ey0IA0lqSpIBLI2TtOkEqVzAbAO5JuPYJ2jeH0PJ4hNrvjaO6TNj6MiE+nqWnNa7xAJBG9HSgpJTzbqS4Dl020QvsS4pTYEDIIbZCJj7yUR7vHHTv21K0CoDQcR0KTokALTUV4hxnrRXbHrzRLjh9aGrJ9kunJlbeFEzGODeOs53kjCLnmNzjd5YrQhY5o0ZY6SHVdQ33gPQ6KuTwB5lhOr+I2dZLn9+N4yWeX3E7DDDYKWIyT+C2jZ0PDZOydDZOq9fGpWLL4qZAvChHFhMlPkvkw0zvu0953fq5O85+XXTWtdNVD6tqNJN7V5vy6FPXrSS2UfhXn1PnJ/mzv4h/0rqrXKqT/NnfxD/pXVWq7S/wCzv9Cx0R8Mu4qP2+mSnIcSka6ORJSAfxVtn/8AOqynwq4/btsLs3A7LkLLRX8FzlNPKH+7afSBzH3c6G0/OoVTmpejpJ4ddLkPSUWsQ3zOlPCKSJnCnEpYIPe2SGo/OWUb/wA6lFVQ7KXG+z2exNYLmc5EBqOpXwZcHlaaCFEqLLij6GiSUqPm683pyjmtTClxZsZEmHJZksLG0uNLC0qHuI6GqLE0ZUqjTRe4etGrTTiz7VRTtmyEv8c5jaVAmPAjNK9x5Sv/AEWKt7xF4kYfgVrdmZBd2EPJSS1CaWlcl9Q/BQ3vfjobOkjfUgda58cQMnm5nml1yi4IS3IuL/eFtJ2G0ABKEA+vlQlKd+vW6naLoy13Ua3WIOlKsVT1L7zH2OMZl7gQwNl+U01r8ZYH/wB66i1zl4DWJ7IuMWLW5pJUlFxblPHl2A2ye9Vv2AhGt+0iujVZ0tK84xMaJjaEpdTnb2jPjyy78vP7Ca8nAn45sP8Apdj9sV6+0Z8eWXfl5/YTXk4E/HNh/wBLsftirNfpv9fQrX+q/wBvU6O0pSvKnqBSlKAUpSgNHdtDEvh7hT8OMNc8ywPiQCE7UWF6Q6PcPQWf8OqP11HvFviXa0zLVPaDsSawuO+2fBba0lKh+cE1zKyuyS8aya54/O35TbpTkZainXPyKICgPYoaI9xFXuiqt4Om+BR6VpWkqi4lhOC3FI2Lsv5dDMkpuVjUWbfrxSJZIaI9vK6XVe4JFVoSAkAAaA6Cvol51LK2EurS04UqWgKPKojeiR6yNnXzmjDL0h9uPGaU8+6sIabSNlaidBI95JAqwpUY05SkuLuQKteVWMYvhuLcdhLFPJccvOZyGtOz3hCiEj/dN9VqB9ilnR97VWWqPcNcaZw7AbLjLPIfIIiG3FJGgt3W3F//ADLKlfnqQ15nE1drVlM9Lh6WypqArGZVY7fkuOzrBdULXBnMll9KFlCik+IBHUVk6xuU2s3vGrlZ0y5EJc2K4wiSw4UOMqUkgLSodQpJIIPurjF2aOryPtY7bEs1kg2eAlSYkGM3GYSpRUQ2hISkEnqToDrWOvGJ2a7ZdYsqmNOqudiEgQVpdUlKe/RyOcyR0VtPhvwqGdmPIrhfOGDUC+POu3ywS3rRci6srX3jSunMo7KjyFIKj4kGotDuErLeMHEa+Sb7dYWK4vaF2hHkkhYT3/IpT7yUA8pdb++DeieqPZqpCpSU5K+X/PM5bSOqmlmbH4g8N8fzS4QbrMkXW2XeAlSItytUxUaS2hXpI5h4pPXxB1s61s7xUTgvhkS7Wq9Rl3pu826QZBufwo6qXLJ5QUvukkuIISBynpoqAAClAwDOOJqcRw7hpDxS95FMjS5tvckT5VuVIdnW5XeBaFLW2dvq5QeVOnPWNbraOT8T8Vx60WidPVcVSb02HLdbGYLi50jzQogMAcySAevNrR6Hr0rZxrxSSbs7i9NtmYw/FLNibd1RZmXWk3W5PXOV3jpXzPu65yN+A80dB0FeW2YHjECLkURMDv42Ry3ZdzZkLLiHnHBpfQ+iCB4DwryYFxJxrMbjKtML4Qt95iNh1+13SGuLKQ2SAF8ix1TsjqCdbG9bG8bA4zYNcL3AstulzZlwmzFxAwzEWpTJQ53ZW7/Zo5gQFHx0SNiuWrVu9zvxNtaFjy2rgdhUKZBcffyC5wba6l2BbLhdnX4UVSfRKGlHXT1A7FSx3CsfezCblL8RT9wnWz4LkhxZU05G5uYoKD5vU+J9hqKYTlWGY1w7vWRO5bdZtmiXWV5TMu3Otxt3vAFMoHLzKSFEJQAD7t19rRxmxKbeYNrnQ8isTlxdDMB272h6KzKcV6KULUNbPq3rewPEit5KtJvN2MLZrkY4cBcVDBtqcizVFgIKTY0350QeQ+KOX0uX3c1SXL+GWJ5LCtLD0SRbXrMgN2uXa5Cor8NHLy8ra0a0nQA11FTOlc3XqN3bNlTgtyREsA4eY7hcibNtonTLnP5fLLlcZa5Mp8J6JCnFneh7BrwHsFRmVwJw9b0puDc8otNpmLUuVZrdeHGID3N6QLQ8Af6qSBroABW06VhVqid7h04NWseOyWu32S0RbRaYjUODEaDTDDY0lCR4D/8AviaiWccLcdyq/tZEZd6sd7ba7hVxss5UR91rfoLUnoofm34DfQVOaVrGcou6e8y4pqzRDsK4aYlh92futkhvtzJUURpTr0lbypA5ysuOFZJU4pSiSo9T0HgABHZPAnDVuSGIlxyi22WUpSpFjg3h1m3u8x2oFoeCT/VSQPUABqtp0rdVqid9ZmNnG1rHltFug2i1xbXbIrUSFFaSyww0nSW0JGgAK9VKVye83FKUoBWhe3N8T0L6bY/dPVvqtMdsOwXvI+FkSBYLTMukpN3ZdUzFaLiwgNugq0PVsj/jUjCNKtFvmR8Um6MkuRRWlTL7VXEv5B5F+gOfwp9qriX8g8i/QHP4V6fbU/qXieZ2FX6X4ENqxXZA4t/Y/dG8ByGVy2ic6fg15xXSLIUf5M78EOE9PYs/3yRqf7VXEv5B5F+gOfwr8PCniUQQcCyIg+I8gc/hXGvsa0HCUl4nahtqM1OMX4FyMqxeLwyn3bibh8dMeKGC9kNlbIQxNaRtRea9Tb6AVKH4K/OB5SrnFau0rxjt3FFVoh2a0S4UC3lx0uTQgPOOLAGtIKglIA/rHZPgNdfdf7h2kL7hScRudiyV63FCW3VfBag++geCHHAnah0G/WrXnE7O9f8A2quJfyDyL9Ac/hUXC0YQevUknJZbybiq9ScdSnFpPPcQ2lTL7VXEv5B5F+gOfwp9qriX8g8i/QHP4VYban9S8Ss2FX6X4EJk/wA2d/EP+ldVa5uSOFPEwx3AMCyMkoOh5A57PmrpHVRpWcZamq75+hcaKhKClrK2Rj8lstuyOwTrFd44kQJzCmH2ydbSR4g+ojxBHUEAiufnGjhZkHDO/LjzmnZVndcIg3JKPvbqfUlZHRLmvFJ8dEjYronXwuEKHcYT0G4RGJcV9JQ6w+2FtuJPiFJPQj3GoWExcsO+aZMxWEjiI79zOWtfyEJBJCQCfHQ8avhk/Zr4WXp1b0e2zrI64dqVbZRSnfuQ4FoSPcEgVF3eyRhhV96yjI0p9iywo/5NireOlKDW+6Kh6LrJ7mim6UpSNJSEj3CvvCiyZsxmHCjPSpT6ghphlsrccUfAJSNkn3CrmWzsocPo7qXJl4yOaB4tqfaQhXz8rYV/wVW1sD4dYVg7ZTjGPxILqk8q5B24+sewurJWR7t691a1NK0kvyq7N6eiqjf53Y1t2VeD0jAba/keRtITkVxaDYZBCvImNg8mx0K1EAq1sDlSB4EnedKVR1asqs3OWZdUqcaUVGOSOdvaM+PLLvy8/sJrycCfjmw/6XY/bFXPyjgPwzyXIJt+u9lkvz5rnevuJuD6ApWgPRSsAdAPAV/GPcAuGFgvsG92uySmZ0F9L8dZuD6wlaTsHRWQfmNWy0jS2OpZ3tby7Srejqm22l1a9zaNKUqlLgUpSgFKUoBVLu3BinwTxFhZRHa5Y98jcrxA/wDMMgJJPs22W9e3lVV0ajXETBcZz+0MWrKICpkWPIEhoIeW0pKwlSd8yCDrSj08P+AqThK+wqqTyI+Kobem4cTmnW2+yVif2T8ZLfIfa54VlQbi9tO0laCA0N+o94UqHtCDVl/ua+EPyfl/rOR9ephw44a4fw9E77FbYuGZ3J5Qpchx1S+Tm5RtZOgOZXQe2rKvpOnOm4wTuytoaMnCopSasiX0pSqQuhSlKA0BkV9Z4QcacvuEgJRacmsK7vFQpWkruEVJCmkj+ssHmJ9ZUn82W4d43Ixzst3T4Q5lXW7Wibdbi4tOlrefZUvzh/WCORJ96an3Ebh5ifEGPBYym3GYiC8XWOV1TZBI0oEpI2k6Gweh0PZUhutvi3O0S7VLQVRZcdcd1KTykoWkpIBHh0JqVKvFxS47r92RwVJqT5cO8rfe/iQ4B/8AxPZP2HKnFp8nX2vL2blrytvFmBawv+xLv30p9/Pse30vfUvvPDHErtgdswuVFki12pTS4BblLS9HW2CELS4DzcwClDZ34mvjlHC3GMit1nYmOXZmdZWg1Au0ae43PaHLyn79vmUSPEq3skn1mtnXg1bt83cxs5LyInxK5F9p/hcm3geXIi3JU8o8RGLOm+fX4PP3mt9OY+2vr2UoUVjDcgmNMITIlZLPL7gHnL5XOVIJ9gA6D3n2mpfgXDjHcOuEq6w13K5XmY2GpF0usxcqU42DsI51eCdgHQA3ob3oay+HYvZ8Str9usjLjMd+W7LWlbqlkuuK5lnZ9RPq8BWk6sdTUXT7t+ptGm9bWfvIrpjV+iWjhIiA5jcTIbjds/kQ7VFmL5GESS8Sh1Z14JPqHUkjw6kZTjg1xGbt2IOZzf8AFu7dymAlq32iA6kqc5iebvXVlWkjfgkb2Oo8DtadwlwmZiD+LO298QXLgu5oWmSsPMSlEkutr3tJ2T7tEjWjqsW/wNwqZBW3d5GQ3ieSjurpcLu8/Mjcigody4o/euoG+UDfTe9DXZYilra3Xl7sc3Snaxs+lfC3xkwoEeGh191LDSWg4+4XHFhIA2pR6qUddSepNfeoBKFKUoBSlKAUpSgFKUoBSlKAUpSgFKUoBSlKAUpSgFKUoBSlKAUpSgFKUoBSlKAUpSgFKUoBSlKAUpSgFKUoBSlKAUpSgFKUoBSlKAUpSgFKUoBSlKAUpSgFKUoBSlKAUpSgFKUoBSlKAUpSgFKUoBSlKAUpSgFKUoBSlKAUpSgFKUoBSlKAUpSgFKUoBSlKAUpSgFKUoBSlKAUpSgFKUoBSlKAUpSgFKUoBSlKAUpSgFKUoBSlKAUpSgFKUoBSlKAUpSgFKUoD/2Q==" alt="UFV Logo">
+  </div>
+  <div class="header-title">
+    <h1>Screening de Autorregulación del Aprendizaje</h1>
+    <p>Psicología Educativa en Contextos Formales · 2º Grado en Psicología (25-26)</p>
+  </div>
+</header>
+<div id="progress-wrap"><div id="progress-bar"></div></div>
+
+<div class="container">
+
+<!-- ===== SECTION 0: WELCOME ===== -->
+<div id="s0" class="section active">
+  <div class="card">
+    <span class="step-badge">BIENVENIDA</span>
+    <h2>¿Cómo aprendes? Descúbrelo a través de ti mismo</h2>
+    <p>Esta herramienta te invita a <strong>observar tu propio proceso de aprendizaje</strong> en tiempo real. No hay respuestas correctas ni incorrectas: los datos son tuyos y para ti.</p>
+    <p>Completarás tres bloques: un breve <strong>reto cognitivo</strong>, un <strong>cuestionario de autorregulación</strong> basado en cinco teorías psicológicas, y recibirás un <strong>perfil personalizado</strong> con orientaciones de mejora.</p>
+    <p><em>Tiempo estimado: 20-25 minutos.</em></p>
+
+    <details class="teacher-note">
+      <summary>📋 Nota para el docente — Opciones de inicio de la actividad</summary>
+      <div class="teacher-note-body">
+        <p>Has elegido comenzar con un <strong>reto cognitivo</strong> (Cognitive Reflection Test). Aquí tienes una valoración de las alternativas, para que decidas según tu grupo:</p>
+        <h4>✅ Opción A — Reto cognitivo (la que usa esta herramienta)</h4>
+        <p>Genera una experiencia emocional <em>auténtica</em> (esfuerzo, frustración, sorpresa) que los alumnos pueden mapear directamente sobre los modelos de Pekrun y Kuhl. <strong>Recomendado si el grupo puede tolerar cierta incomodidad productiva.</strong> Clave: enmarcarlo como "vamos a observar cómo reaccionamos, no a medir la inteligencia".</p>
+        <h4>🔄 Opción B — Reflexión autobiográfica</h4>
+        <p>Pedir que recuerden un examen o trabajo reciente y reflexionen cómo lo abordaron. Más accesible emocionalmente, pero menos vivencial.</p>
+        <h4>🧩 Opción C — Caso ficticio</h4>
+        <p>Presentar un alumno hipotético y pedirles que lo analicen antes de aplicarse el cuestionario. Favorece la distancia analítica pero reduce la implicación personal.</p>
+        <h4>📖 Opción D — Mini-tarea de aprendizaje real</h4>
+        <p>Dar un texto de 5 minutos y pedirles que aprendan algo de él. Muy auténtico, pero requiere más tiempo de clase.</p>
+        <p><strong>Mi recomendación:</strong> Usa el reto cognitivo <em>porque la experiencia de luchar con algo difícil es exactamente lo que los modelos describen</em>. El desequilibrio es el dato.</p>
+      </div>
+    </details>
+
+    <div class="btn-wrap">
+      <button class="btn btn-primary" onclick="go(1)">Comenzar →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SECTION 1: COGNITIVE CHALLENGE ===== -->
+<div id="s1" class="section">
+  <div class="card">
+    <span class="step-badge">FASE 1 · RETO COGNITIVO</span>
+    <div class="section-header">
+      <div class="section-icon">🧠</div>
+      <div>
+        <h2>Antes de comenzar: un reto rápido</h2>
+        <p>Responde a los 3 problemas siguientes. No busques la respuesta online. Anota tu primera intuición y comprueba si confías en ella.</p>
+      </div>
+    </div>
+    <div class="highlight"><strong>Instrucción clave:</strong> Mientras respondes, <em>observa cómo te sientes</em>: ¿seguro/a, ansioso/a, curioso/a? Esa experiencia será importante en los pasos siguientes.</div>
+
+    <div class="challenge-box">
+      <div class="challenge-num">Problema 1</div>
+      <div class="challenge-q">Un bate y una pelota cuestan juntos 1,10 €. El bate cuesta 1 € <em>más</em> que la pelota. ¿Cuánto cuesta la pelota?</div>
+      <input class="challenge-input" id="c1" type="text" placeholder="Tu respuesta (ej: 0,10 €)">
+    </div>
+    <div class="challenge-box">
+      <div class="challenge-num">Problema 2</div>
+      <div class="challenge-q">Si 5 máquinas tardan 5 minutos en fabricar 5 piezas, ¿cuántos minutos tardarán 100 máquinas en fabricar 100 piezas?</div>
+      <input class="challenge-input" id="c2" type="text" placeholder="Tu respuesta (ej: 100 minutos)">
+    </div>
+    <div class="challenge-box">
+      <div class="challenge-num">Problema 3</div>
+      <div class="challenge-q">En un estanque hay nenúfares. Cada día la zona cubierta dobla su tamaño. Si tarda 48 días en cubrirlo todo, ¿cuántos días tardará en cubrir la <em>mitad</em> del estanque?</div>
+      <input class="challenge-input" id="c3" type="text" placeholder="Tu respuesta (ej: 24 días)">
+    </div>
+    <p id="val-c" class="val-error">Por favor, escribe una respuesta en cada campo antes de continuar.</p>
+    <div class="btn-wrap">
+      <button class="btn btn-primary" onclick="checkChallenge()">Ver correcciones →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SECTION 1B: CHALLENGE FEEDBACK ===== -->
+<div id="s1b" class="section">
+  <div class="card">
+    <span class="step-badge">FASE 1 · CORRECCIÓN</span>
+    <h2>¿Cómo te fue?</h2>
+    <div id="fb1"></div><div id="fb2"></div><div id="fb3"></div>
+
+    <div class="highlight" style="margin-top:18px;">
+      <strong>Reflexión inmediata:</strong> Independientemente del resultado, lo importante ahora es lo que ocurrió en ti mientras respondías.
+    </div>
+
+    <h3>¿Qué emoción predominó mientras resolvías los problemas?</h3>
+    <div class="emotion-scale" id="emotionPicker">
+      <div class="emotion-chip" onclick="pickEmotion(this,'Ansiedad')">😰 Ansiedad</div>
+      <div class="emotion-chip" onclick="pickEmotion(this,'Frustración')">😤 Frustración</div>
+      <div class="emotion-chip" onclick="pickEmotion(this,'Curiosidad')">🤔 Curiosidad</div>
+      <div class="emotion-chip" onclick="pickEmotion(this,'Disfrute')">😊 Disfrute</div>
+      <div class="emotion-chip" onclick="pickEmotion(this,'Indiferencia')">😶 Indiferencia</div>
+      <div class="emotion-chip" onclick="pickEmotion(this,'Confianza')">💪 Confianza</div>
+      <div class="emotion-chip" onclick="pickEmotion(this,'Duda')">🤷 Duda</div>
+    </div>
+
+    <h3 style="margin-top:20px;">¿Cuánto crees que mejorarías con más práctica en este tipo de problemas?</h3>
+    <div class="slider-wrap">
+      <input type="range" id="motivSlider" min="1" max="10" value="5" oninput="document.getElementById('motivVal').textContent=this.value">
+      <div class="slider-labels">
+        <span>Nada (1)</span>
+        <span id="motivVal" style="font-weight:700;color:var(--ufv)">5</span>
+        <span>Mucho (10)</span>
+      </div>
+    </div>
+    <p id="val-e" class="val-error">Por favor, selecciona una emoción antes de continuar.</p>
+    <div class="btn-wrap">
+      <button class="btn btn-primary" onclick="go(2)">Continuar con el cuestionario →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SECTION 2: ZIMMERMAN ===== -->
+<div id="s2" class="section">
+  <div class="card">
+    <span class="step-badge">DIMENSIÓN 1 de 5 · ZIMMERMAN</span>
+    <div class="section-header">
+      <div class="section-icon">🔄</div>
+      <div>
+        <h2>Ciclo Autorregulador (Zimmerman)</h2>
+        <p>Planificación · Ejecución y monitorización · Autorreflexión</p>
+      </div>
+    </div>
+    <p style="margin-bottom:20px;">Valora del 1 (nunca / muy en desacuerdo) al 5 (siempre / muy de acuerdo) cómo describes habitualmente tu forma de estudiar.</p>
+    <div id="zimm-items"></div>
+    <p id="val-z" class="val-error">Responde todos los ítems antes de continuar.</p>
+    <div class="btn-wrap">
+      <button class="btn btn-secondary" onclick="go(1)">← Atrás</button>
+      <button class="btn btn-primary" onclick="nextSection('z','s2','s3','val-z')">Continuar →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SECTION 3: PINTRICH ===== -->
+<div id="s3" class="section">
+  <div class="card">
+    <span class="step-badge">DIMENSIÓN 2 de 5 · PINTRICH</span>
+    <div class="section-header">
+      <div class="section-icon">📐</div>
+      <div>
+        <h2>Áreas de Regulación (Pintrich)</h2>
+        <p>Cognición · Motivación/Afecto · Conducta · Contexto</p>
+      </div>
+    </div>
+    <p style="margin-bottom:20px;">Del 1 al 5, valora con qué frecuencia realizas las siguientes acciones.</p>
+    <div id="pint-items"></div>
+    <p id="val-p" class="val-error">Responde todos los ítems antes de continuar.</p>
+    <div class="btn-wrap">
+      <button class="btn btn-secondary" onclick="go(2)">← Atrás</button>
+      <button class="btn btn-primary" onclick="nextSection('p','s3','s4','val-p')">Continuar →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SECTION 4: KUHL ===== -->
+<div id="s4" class="section">
+  <div class="card">
+    <span class="step-badge">DIMENSIÓN 3 de 5 · KUHL</span>
+    <div class="section-header">
+      <div class="section-icon">⚡</div>
+      <div>
+        <h2>Voluntad y Afecto (Kuhl – Teoría PSI)</h2>
+        <p>Orientación a la acción vs. orientación al estado</p>
+      </div>
+    </div>
+    <p style="margin-bottom:20px;">Del 1 al 5, indica hasta qué punto te identificas con cada afirmación.</p>
+    <div id="kuhl-items"></div>
+    <p id="val-k" class="val-error">Responde todos los ítems antes de continuar.</p>
+    <div class="btn-wrap">
+      <button class="btn btn-secondary" onclick="go(3)">← Atrás</button>
+      <button class="btn btn-primary" onclick="nextSection('k','s4','s5','val-k')">Continuar →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SECTION 5: GROSS ===== -->
+<div id="s5" class="section">
+  <div class="card">
+    <span class="step-badge">DIMENSIÓN 4 de 5 · GROSS</span>
+    <div class="section-header">
+      <div class="section-icon">🎭</div>
+      <div>
+        <h2>Regulación Emocional (Modelo de Proceso de Gross)</h2>
+        <p>Selección y modificación de situación · Atención · Cambio cognitivo · Modulación</p>
+      </div>
+    </div>
+    <p style="margin-bottom:20px;">Del 1 al 5, indica con qué frecuencia utilizas cada estrategia en situaciones académicas.</p>
+    <div id="gross-items"></div>
+    <p id="val-g" class="val-error">Responde todos los ítems antes de continuar.</p>
+    <div class="btn-wrap">
+      <button class="btn btn-secondary" onclick="go(4)">← Atrás</button>
+      <button class="btn btn-primary" onclick="nextSection('g','s5','s6','val-g')">Continuar →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SECTION 6: PEKRUN ===== -->
+<div id="s6" class="section">
+  <div class="card">
+    <span class="step-badge">DIMENSIÓN 5 de 5 · PEKRUN</span>
+    <div class="section-header">
+      <div class="section-icon">❤️</div>
+      <div>
+        <h2>Emociones Académicas (Teoría Control-Valor, Pekrun)</h2>
+        <p>Control percibido · Valor de la tarea · Emociones de logro</p>
+      </div>
+    </div>
+    <p style="margin-bottom:20px;">Del 1 al 5, indica cuánto refleja cada afirmación tu experiencia académica habitual.</p>
+    <div id="pekrun-items"></div>
+    <p id="val-pe" class="val-error">Responde todos los ítems antes de continuar.</p>
+    <div class="btn-wrap">
+      <button class="btn btn-secondary" onclick="go(5)">← Atrás</button>
+      <button class="btn btn-primary" onclick="calcResults()">Ver mis resultados →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SECTION 7: RESULTS ===== -->
+<div id="s7" class="section">
+  <div class="print-header">
+    <img src="data:image/png;base64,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" alt="UFV">
+    <span>Screening de Autorregulación del Aprendizaje · Psicología Educativa UFV</span>
+  </div>
+  <div class="card">
+    <span class="step-badge">TUS RESULTADOS</span>
+    <h2>Tu perfil de Autorregulación del Aprendizaje</h2>
+    <p>El siguiente perfil refleja tus respuestas. Úsalo como punto de partida, no como etiqueta.</p>
+
+    <div class="radar-wrap">
+      <canvas id="radarChart"></canvas>
+    </div>
+
+    <div class="result-grid" id="resultBars"></div>
+    <p class="no-print-msg">💡 Puedes tomar una captura de pantalla o imprimir esta página para compartir con tu grupo.</p>
+  </div>
+
+  <div class="card">
+    <h2>🎯 Orientaciones personalizadas</h2>
+    <p>Las dimensiones marcadas en <strong style="color:var(--danger)">rojo</strong> o <strong style="color:var(--warn)">naranja</strong> son las que más se beneficiarían de trabajo específico.</p>
+    <div id="recPanel"></div>
+  </div>
+
+  <div class="card">
+    <span class="step-badge">DINÁMICA GRUPAL</span>
+    <h2>🤝 Actividad en grupo: diseñad vuestra intervención</h2>
+    <p>Ahora que cada miembro conoce su perfil, es momento de construir juntos.</p>
+
+    <div class="activity-step">
+      <div class="activity-num">1</div>
+      <div class="activity-text">
+        <h4>Compartid en voz alta</h4>
+        <p>Cada persona menciona sus <strong>2 dimensiones más bajas</strong>. No hace falta dar explicaciones largas — solo nombrarlas.</p>
+      </div>
+    </div>
+    <div class="activity-step">
+      <div class="activity-num">2</div>
+      <div class="activity-text">
+        <h4>Identificad las necesidades comunes del grupo</h4>
+        <p>¿Qué 2-3 dimensiones aparecen con más frecuencia como débiles en el grupo? Ponedlas en común en un papel o pizarra.</p>
+      </div>
+    </div>
+    <div class="activity-step">
+      <div class="activity-num">3</div>
+      <div class="activity-text">
+        <h4>Diseñad una intervención de 1 semana</h4>
+        <p>Para cada necesidad común, elegid <strong>2 acciones concretas y realizables</strong> que el grupo se comprometa a poner en práctica durante 7 días. Recordad: cuanto más específica y observable sea la acción, más fácil será seguirla.</p>
+      </div>
+    </div>
+    <div class="activity-step">
+      <div class="activity-num">4</div>
+      <div class="activity-text">
+        <h4>Asignad un rol de "monitor de grupo"</h4>
+        <p>Una persona del grupo actúa como recordatorio y check-in a mitad de semana. Al final, el grupo reflexiona: ¿funcionó? ¿Qué ajustarías?</p>
+      </div>
+    </div>
+    <div class="activity-step">
+      <div class="activity-num">5</div>
+      <div class="activity-text">
+        <h4>Puesta en común con la clase</h4>
+        <p>Cada grupo presenta sus 2-3 acciones elegidas. El docente modera una reflexión final conectando las acciones con los modelos teóricos vistos en clase.</p>
+      </div>
+    </div>
+
+    <div class="highlight" style="margin-top:20px;">
+      <strong>Conexión con la teoría:</strong> Vuestro plan de grupo es en sí mismo un ejercicio de SRL colectivo — planificáis (Zimmerman), reguláis conducta y contexto (Pintrich), buscáis gestionar la intención grupal (Kuhl), e intentáis reencuadrar el error como oportunidad (Gross/Pekrun).
+    </div>
+
+    <div class="btn-wrap" style="margin-top:24px;">
+      <button class="btn btn-secondary" onclick="downloadPDF()">⬇️ Descargar PDF</button>
+      <button class="btn btn-secondary" onclick="window.print()">🖨️ Imprimir</button>
+      <button class="btn btn-primary" onclick="resetAll()">↩ Volver a empezar</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────
+const SECTIONS = 8;
+
+const zimmItems = [
+  { id:'z1', text:'Antes de estudiar un tema difícil, analizo qué me piden exactamente y decido qué estrategia voy a usar.', rev:false },
+  { id:'z2', text:'Establezco pequeñas metas parciales durante el estudio y compruebo si las voy cumpliendo.', rev:false },
+  { id:'z3', text:'Cuando una estrategia de estudio no me funciona, la cambio sin esperar a terminar la tarea.', rev:false },
+  { id:'z4', text:'Antes de empezar, valoro cuánto sé ya sobre el tema y qué me falta.', rev:false },
+  { id:'z5', text:'Al terminar una tarea o examen, reflexiono sobre qué decisiones funcionaron y cuáles no.', rev:false },
+  { id:'z6', text:'Los resultados que obtengo me sirven para planificar de forma diferente la siguiente vez.', rev:false }
+];
+
+const pintItems = [
+  { id:'p1', text:'Adapto mis estrategias de estudio según lo que me exige la tarea: memorizar, comprender, aplicar o argumentar.', rev:false, area:'Cognición' },
+  { id:'p2', text:'Mientras repaso, compruebo si entiendo de verdad o solo estoy reconociendo el texto (test: ¿podría explicarlo sin mirar?).', rev:false, area:'Cognición' },
+  { id:'p3', text:'Cuando una tarea me parece poco interesante, busco formas de encontrarle sentido o de conectarla con algo que me importe.', rev:false, area:'Motivación' },
+  { id:'p4', text:'Gestiono bien mi tiempo de estudio y evito dejar todo para el último momento.', rev:false, area:'Conducta' },
+  { id:'p5', text:'Cuando me quedo atascado/a, busco ayuda de forma activa (compañeros, profesor, recursos en red).', rev:false, area:'Conducta' },
+  { id:'p6', text:'Organizo mi espacio de estudio y elimino distracciones (móvil, ruido) antes de ponerme a trabajar.', rev:false, area:'Contexto' }
+];
+
+const kuhlItems = [
+  { id:'k1', text:'Me cuesta mucho empezar a estudiar aunque sepa que debo hacerlo.', rev:true },
+  { id:'k2', text:'Cuando obtengo un mal resultado, le doy vueltas durante mucho tiempo sin conseguir avanzar.', rev:true },
+  { id:'k3', text:'Bajo presión o ante tareas difíciles, logro ponerme en acción aunque no me apetezca.', rev:false },
+  { id:'k4', text:'"Quiero estudiar" pero no consigo comenzar: la intención está pero el arranque no llega.', rev:true },
+  { id:'k5', text:'Cuando me frustro con una tarea, logro retomar el estudio en un tiempo razonable.', rev:false },
+  { id:'k6', text:'Después de un fracaso o crítica, la emoción negativa me paraliza durante varios días.', rev:true }
+];
+
+const grossItems = [
+  { id:'g1', text:'Elijo dónde y cuándo estudiar teniendo en cuenta qué entornos o momentos me generan más estrés o distracción.', rev:false },
+  { id:'g2', text:'Cuando una tarea me abruma, la divido en partes más pequeñas para hacerla manejable.', rev:false },
+  { id:'g3', text:'Ante una dificultad, dirijo mi atención a lo que puedo controlar en lugar de quedarme dando vueltas al problema.', rev:false },
+  { id:'g4', text:'Cuando cometo un error, lo interpreto sobre todo como señal de que "no soy bueno/a para esto".', rev:true },
+  { id:'g5', text:'Ante un fracaso académico, logro reinterpretar lo ocurrido como información útil ("mi estrategia falló, no yo").', rev:false },
+  { id:'g6', text:'Suelo aguantar / suprimir lo que siento en lugar de procesarlo, hasta que explota o me desborda.', rev:true }
+];
+
+const pekrunItems = [
+  { id:'pe1', text:'Siento que mis resultados académicos dependen principalmente de mi esfuerzo y mis decisiones, no de factores externos.', rev:false },
+  { id:'pe2', text:'Encuentro sentido personal o interés en los contenidos que estudio.', rev:false },
+  { id:'pe3', text:'Con frecuencia siento ansiedad intensa antes o durante los exámenes o entregas importantes.', rev:true },
+  { id:'pe4', text:'Me aburro con facilidad en las clases o cuando estudio por cuenta propia.', rev:true },
+  { id:'pe5', text:'Siento satisfacción o disfrute genuino cuando consigo comprender algo que me resultaba difícil.', rev:false },
+  { id:'pe6', text:'A veces siento que, haga lo que haga, no voy a mejorar mis resultados.', rev:true }
+];
+
+const labels = ['Nunca','Poco','A veces','Bastante','Siempre'];
+
+// Dimension names and icons
+const dimNames = {
+  z: 'Ciclo SRL (Zimmerman)',
+  p: 'Áreas de Regulación (Pintrich)',
+  k: 'Voluntad y Afecto (Kuhl)',
+  g: 'Regulación Emocional (Gross)',
+  pe: 'Emociones Académicas (Pekrun)'
+};
+const dimIcons = { z:'🔄', p:'📐', k:'⚡', g:'🎭', pe:'❤️' };
+
+// Recommendations per dimension
+const recs = {
+  z: {
+    low: [
+      'Practica la técnica del "mapa de la tarea": antes de estudiar, escribe en 3 líneas qué te piden, qué sabes y cuál es tu plan.',
+      'Usa el "semáforo" durante el estudio: verde = entiendo, amarillo = dudas, rojo = no entiendo. Actúa según el color.',
+      'Reserva 5 minutos al final de cada sesión para responder: ¿qué ha funcionado hoy? ¿Qué cambiaría mañana?',
+      'Lleva un diario de estudio breve (3-4 líneas por sesión) que refleje planificación, incidencias y reflexión final.'
+    ],
+    mid: [
+      'Refuerza la fase de reflexión: no cierres el cuaderno tras estudiar sin preguntarte qué estrategia fue más eficaz.',
+      'Añade sub-metas verificables a tus planes: en lugar de "estudiar el tema 4", escribe "ser capaz de explicar X sin mirar".'
+    ]
+  },
+  p: {
+    low: [
+      'Antes de cada tarea, pregúntate: ¿qué tipo de aprendizaje me exige esto? (recordar / comprender / aplicar / crear).',
+      'Practica la recuperación activa: cierra los apuntes y escribe o habla en voz alta lo que recuerdas, en lugar de releer.',
+      'Para la conducta: prueba el método Pomodoro (25 min trabajo + 5 min pausa) para gestionar tiempo y esfuerzo.',
+      'Para el contexto: silencia el móvil y usa una app de bloqueo durante las sesiones de estudio.'
+    ],
+    mid: [
+      'Trabaja especialmente el área con puntuación más baja entre cognición, motivación, conducta y contexto.',
+      'Pide a un compañero que te evalúe: expón brevemente lo que has aprendido. Eso activa una cognición más profunda.'
+    ]
+  },
+  k: {
+    low: [
+      'Prueba la regla de los "2 minutos": si una tarea lleva menos de 2 minutos, hazla ya. Para estudiar, comprométete con solo 5 minutos y luego decide si sigues.',
+      'Distingue entre "no puedo" y "no empiezo": la intención está, el afecto la bloquea. Eso ya es información.',
+      'Usa una "frase de arranque" escrita en tu cuaderno: "Ahora mismo, durante 20 minutos, voy a hacer X."',
+      'Si la rumiación persiste después de un error, escríbelo en papel (externalizarlo reduce el bucle) y luego ciérralo literalmente.'
+    ],
+    mid: [
+      'Practica una micro-pausa de mindfulness (2 min de respiración consciente) antes de estudiar para reducir el umbral de arranque.',
+      'Identifica tu patrón de postergación: ¿a qué hora del día te bloqueas más? Ajusta tus sesiones a tus picos de energía.'
+    ]
+  },
+  g: {
+    low: [
+      'Identifica tus "detonantes emocionales" en el estudio (¿qué asignatura, horario o tipo de tarea dispara más estrés?) y diseña estrategias preventivas.',
+      'Practica el reappraisal: cuando cometas un error, fuerza la reinterpretación en voz alta: "esto me dice que mi estrategia falla, no yo".',
+      'Evita la supresión: antes de estudiar, escribe 3 líneas de cómo te sientes. Externalizar la emoción la regula sin suprimirla.',
+      'Para el despliegue atencional: cuando notes rumiación, usa el "ancla atencional" (focus en la respiración o en la tarea concreta durante 60 seg).'
+    ],
+    mid: [
+      'Trabaja la fase de cambio cognitivo (reappraisal): es la estrategia con más evidencia de consecuencias adaptativas a largo plazo.',
+      'Practica dividir tareas abrumadoras en pasos de 20-30 minutos con resultados concretos verificables.'
+    ]
+  },
+  pe: {
+    low: [
+      'Para aumentar el control percibido: antes de cada tarea difícil, escribe 3 éxitos académicos pasados (aunque sean pequeños). La memoria de competencia reactiva la autoeficacia.',
+      'Atribuye los fracasos a causas controlables: no "no valgo para esto", sino "usé una estrategia poco adecuada para este tipo de tarea".',
+      'Para aumentar el valor: busca la conexión entre el contenido y algo que te importe genuinamente o tu futuro profesional.',
+      'Si el aburrimiento es frecuente, introduce variedad en los formatos: escucha podcast del tema, enseña a alguien, crea un esquema visual.'
+    ],
+    mid: [
+      'Trabaja los appraisals de control: lleva un registro de tareas que temías y en las que saliste adelante. Eso recalibra las expectativas.',
+      'Explora qué emociones académicas predominan en ti (ansiedad, aburrimiento, desesperanza) y cuál es el appraisal que las sostiene.'
+    ]
+  }
+};
+
+// ─── STATE ───────────────────────────────────────────────────────────────
+let selectedEmotion = '';
+let scores = {};
+let currentSection = 0;
+
+// ─── RENDER ITEMS ───────────────────────────────────────────────────────
+function renderLikert(containerId, items) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = items.map(item => `
+    <div class="likert-item">
+      <div class="likert-text">${item.text} ${item.area ? '<span style="font-size:.75rem;color:var(--ufv-mid);font-weight:600">['+item.area+']</span>' : ''}</div>
+      <div class="likert-scale">
+        ${[1,2,3,4,5].map(v => `
+          <label>
+            <input type="radio" name="${item.id}" value="${v}">
+            <div class="dot">${v}</div>
+          </label>
+        `).join('')}
+      </div>
+      <div class="likert-labels"><span>Nunca / En desacuerdo</span><span>Siempre / De acuerdo</span></div>
+    </div>
+  `).join('');
+}
+
+renderLikert('zimm-items', zimmItems);
+renderLikert('pint-items', pintItems);
+renderLikert('kuhl-items', kuhlItems);
+renderLikert('gross-items', grossItems);
+renderLikert('pekrun-items', pekrunItems);
+
+// ─── NAVIGATION ─────────────────────────────────────────────────────────
+function go(n) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  const sId = n === 0 ? 's0' : n === 1 ? 's1' : n === '1b' ? 's1b' : `s${n}`;
+  document.getElementById(sId).classList.add('active');
+  currentSection = n;
+  updateProgress();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function updateProgress() {
+  const pct = Math.round((currentSection / 7) * 100);
+  document.getElementById('progress-bar').style.width = pct + '%';
+}
+
+// ─── COGNITIVE CHALLENGE ────────────────────────────────────────────────
+function checkChallenge() {
+  const v1 = document.getElementById('c1').value.trim();
+  const v2 = document.getElementById('c2').value.trim();
+  const v3 = document.getElementById('c3').value.trim();
+  if (!v1 || !v2 || !v3) {
+    document.getElementById('val-c').style.display = 'block';
+    return;
+  }
+  document.getElementById('val-c').style.display = 'none';
+
+  // Correct answers: 0.05, 5, 47
+  const answers = [
+    { val: v1, correct: ['0,05','0.05','5 céntimos','cinco céntimos','0,05 €','0.05€','0,05€'], answer: '0,05 €', explanation: 'La respuesta intuitiva es 0,10 €, pero si la pelota costara 0,10 €, el bate costaría 1,10 € y juntos sumarían 1,20 €. La respuesta correcta es 0,05 €: la pelota cuesta 5 céntimos y el bate 1,05 €.' },
+    { val: v2, correct: ['5','cinco','5 minutos'], answer: '5 minutos', explanation: 'La respuesta intuitiva es 100 minutos. Pero cada máquina sigue tardando 5 minutos en fabricar 1 pieza — si tienes 100 máquinas trabajando en paralelo, producen 100 piezas en el mismo tiempo: 5 minutos.' },
+    { val: v3, correct: ['47','47 días','cuarenta y siete'], answer: '47 días', explanation: 'La respuesta intuitiva es 24 días (la mitad de 48). Pero si el día 48 está cubierto del todo, y cada día se dobla, el día 47 está cubierto a la mitad. La clave es el crecimiento exponencial.' }
+  ];
+
+  answers.forEach((a, i) => {
+    const norm = a.val.toLowerCase().replace(/\s/g,'');
+    const isCorrect = a.correct.some(c => norm.includes(c.toLowerCase().replace(/\s/g,'')));
+    document.getElementById(`fb${i+1}`).innerHTML = isCorrect
+      ? `<div class="feedback-box feedback-correct" style="display:block"><strong>✅ Problema ${i+1}: ¡Correcto! (${a.answer})</strong>${a.explanation}</div>`
+      : `<div class="feedback-box feedback-wrong" style="display:block"><strong>❌ Problema ${i+1}: La respuesta correcta es ${a.answer}</strong>${a.explanation}</div>`;
+  });
+
+  go('1b');
+}
+
+function pickEmotion(el, name) {
+  document.querySelectorAll('.emotion-chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedEmotion = name;
+}
+
+// ─── SECTION VALIDATION ────────────────────────────────────────────────
+function nextSection(prefix, from, to, valId) {
+  const items = prefix === 'z' ? zimmItems : prefix === 'p' ? pintItems : prefix === 'k' ? kuhlItems : prefix === 'g' ? grossItems : pekrunItems;
+  const allAnswered = items.every(item => document.querySelector(`input[name="${item.id}"]:checked`));
+  if (!allAnswered) {
+    document.getElementById(valId).style.display = 'block';
+    return;
+  }
+  document.getElementById(valId).style.display = 'none';
+  const toNum = parseInt(to.replace('s',''));
+  go(toNum);
+}
+
+// ─── SCORING ────────────────────────────────────────────────────────────
+function scoreGroup(items) {
+  let total = 0;
+  items.forEach(item => {
+    const checked = document.querySelector(`input[name="${item.id}"]:checked`);
+    let val = checked ? parseInt(checked.value) : 3;
+    if (item.rev) val = 6 - val;
+    total += val;
+  });
+  return Math.round((total / (items.length * 5)) * 100);
+}
+
+function calcResults() {
+  const items = pekrunItems;
+  const allAnswered = items.every(item => document.querySelector(`input[name="${item.id}"]:checked`));
+  if (!allAnswered) {
+    document.getElementById('val-pe').style.display = 'block';
+    return;
+  }
+  document.getElementById('val-pe').style.display = 'none';
+
+  scores = {
+    z: scoreGroup(zimmItems),
+    p: scoreGroup(pintItems),
+    k: scoreGroup(kuhlItems),
+    g: scoreGroup(grossItems),
+    pe: scoreGroup(pekrunItems)
+  };
+
+  renderResults();
+  go(7);
+}
+
+// ─── RESULTS ────────────────────────────────────────────────────────────
+function getLevel(score) {
+  if (score >= 70) return { label:'Fortaleza', cls:'tag-high', bar:'bar-high', emoji:'✅' };
+  if (score >= 45) return { label:'En desarrollo', cls:'tag-mid', bar:'bar-mid', emoji:'🔶' };
+  return { label:'Área de mejora', cls:'tag-low', bar:'bar-low', emoji:'🔴' };
+}
+
+function renderResults() {
+  // Bars
+  const barEl = document.getElementById('resultBars');
+  barEl.innerHTML = Object.entries(scores).map(([k, v]) => {
+    const lvl = getLevel(v);
+    return `<div class="result-card">
+      <h4>${dimIcons[k]} ${dimNames[k]}</h4>
+      <div class="bar-wrap"><div class="bar-fill ${lvl.bar}" style="width:0%" data-val="${v}"></div></div>
+      <div class="score-label"><span>${v}%</span><span class="score-tag ${lvl.cls}">${lvl.emoji} ${lvl.label}</span></div>
+    </div>`;
+  }).join('');
+
+  setTimeout(() => {
+    document.querySelectorAll('.bar-fill').forEach(b => {
+      b.style.width = b.dataset.val + '%';
+    });
+  }, 100);
+
+  // Radar
+  const ctx = document.getElementById('radarChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'radar',
+    data: {
+      labels: ['Zimmerman\n(Ciclo SRL)', 'Pintrich\n(Áreas)', 'Kuhl\n(Voluntad)', 'Gross\n(Emoción)', 'Pekrun\n(Control-Valor)'],
+      datasets: [{
+        label: 'Tu perfil SRL',
+        data: [scores.z, scores.p, scores.k, scores.g, scores.pe],
+        backgroundColor: 'rgba(27,58,107,0.15)',
+        borderColor: '#1B3A6B',
+        borderWidth: 2,
+        pointBackgroundColor: '#2E5FA3',
+        pointBorderColor: '#fff',
+        pointRadius: 5
+      }]
+    },
+    options: {
+      scales: { r: { min: 0, max: 100, ticks: { stepSize: 25, font:{size:10} }, pointLabels:{ font:{size:11} } } },
+      plugins: { legend: { display: false } },
+      responsive: true
+    }
+  });
+
+  // Recs
+  const recEl = document.getElementById('recPanel');
+  const sorted = Object.entries(scores).sort((a,b) => a[1]-b[1]);
+  recEl.innerHTML = sorted.map(([k, v]) => {
+    const lvl = getLevel(v);
+    const recList = v < 70 ? recs[k].low : recs[k].mid || recs[k].low;
+    const headerCls = v < 45 ? 'rec-header-low' : v < 70 ? 'rec-header-mid' : 'rec-header-high';
+    return `<div class="rec-section">
+      <div class="rec-header ${headerCls}">
+        <span class="rec-icon">${lvl.emoji}</span>
+        <span class="rec-title">${dimIcons[k]} ${dimNames[k]}</span>
+        <span class="rec-score">${v}%</span>
+      </div>
+      <div class="rec-body">
+        ${v >= 70 ? '<p style="font-size:.9rem;color:var(--success);font-weight:600">💚 Esta es una de tus fortalezas. ¡Sigue así y compártela con tu grupo!</p>' : ''}
+        <ul>${recList.slice(0, v < 45 ? 4 : 2).map(r => `<li>${r}</li>`).join('')}</ul>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function resetAll() {
+  selectedEmotion = '';
+  scores = {};
+  document.querySelectorAll('input[type=radio]').forEach(r => r.checked = false);
+  document.querySelectorAll('input[type=text]').forEach(r => r.value = '');
+  document.getElementById('motivSlider').value = 5;
+  document.getElementById('motivVal').textContent = '5';
+  document.querySelectorAll('.emotion-chip').forEach(c => c.classList.remove('selected'));
+  go(0);
+}
+</script>
+</body>
+</html>
